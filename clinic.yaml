@@ -24,7 +24,9 @@ assistant:
   name: Robin
   # Describe how a good receptionist at your clinic sounds.
   tone: Warm, polite and formal. No slang and no emoji.
-  language: Reply in the language the client writes in. If unsure, use English.
+  language: >
+    Reply in the language the client writes in. If they write slang or pidgin,
+    answer in simple, polite English.
   # Replies are kept to about this many words.
   max_words: 50
   # true: the first reply says it comes from a virtual assistant.
@@ -131,7 +133,9 @@ followups:
 
 safety:
   # If a client's message contains one of these, the emergency message goes out
-  # at once and staff are alerted. Add words in your clients' languages.
+  # at once and staff are alerted. Other words may come in between, so
+  # "throat tight" also finds "my throat feels very tight".
+  # Add phrases in your clients' languages, the way they would type them.
   emergency_words:
     - can't breathe
     - cannot breathe
@@ -142,7 +146,11 @@ safety:
     - unconscious
     - severe bleeding
     - bleeding won't stop
-    - throat is swelling
+    - throat swelling
+    - throat tight
+    - tongue swelling
+    - swelling fast
+    - no fit breathe
     - lost my vision
   emergency_message: >
     This sounds urgent. Please call your local emergency number or go to the

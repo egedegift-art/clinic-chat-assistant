@@ -12,13 +12,16 @@ function toNumber(text, thousands) {
   return Number(digits) * (thousands ? 1000 : 1);
 }
 
-/** Every sum of money in a text: "$85", "85 dollars", "USD 85", "₦30k". */
+/**
+ * Every sum of money in a text: "$85", "85 dollars", "USD 85", "₦30k".
+ * "30k" counts without a currency too, since people write prices that way.
+ */
 export function findAmounts(text, currency) {
   const words = "dollars?|euros?|pounds?|naira|rand|rupees?|shillings?|cedis?|dirhams?|USD|EUR|GBP|NGN|ZAR|INR|KES|GHS|AED|CAD|AUD";
   const sign = `(?:\\p{Sc}|${escape(currency)}|\\b(?:${words}))`;
   const amount = "(\\d+(?:[.,]\\d+)*)(\\s?k\\b)?";
-  const pattern = new RegExp(`${sign}\\s?${amount}|(?<![\\d.,])${amount}\\s?(?:\\p{Sc}|(?:${words})\\b)`, "giu");
-  return [...text.matchAll(pattern)].map((match) => toNumber(match[1] ?? match[3], match[2] ?? match[4]));
+  const pattern = new RegExp(`${sign}\\s?${amount}|(?<![\\d.,])${amount}\\s?(?:\\p{Sc}|(?:${words})\\b)|(?<![\\d.,])(\\d+(?:[.,]\\d+)*)k\\b`, "giu");
+  return [...text.matchAll(pattern)].map((match) => (match[5] ? toNumber(match[5], true) : toNumber(match[1] ?? match[3], match[2] ?? match[4])));
 }
 
 const findPercents = (text) => [...text.matchAll(/(\d+(?:[.,]\d+)?)\s?(?:%|percent\b)/gi)].map((match) => match[1].replace(",", "."));
@@ -35,6 +38,7 @@ const findLongNumbers = (text) =>
     .map((match) => match[0].replace(/\D/g, ""));
 
 const CLAIMS_TO_BE_HUMAN = [
+  /\bI be (?:real |true |correct )?(?:human|person)\b/i,
   /\bI(?: am|'m) (?:not (?:a |an )?(?:ro)?bot|not (?:a |an )?(?:AI|virtual|machine|computer|automated)|(?:a |an )?(?:real |actual )?(?:human|person))\b/i,
   /\b(?:you(?: are|'re) (?:talking|speaking|chatting) (?:to|with) a (?:real |actual )?(?:human|person))\b/i,
 ];
@@ -118,10 +122,19 @@ export function checkReply(answer, config, { knownName = "" } = {}) {
   return problems;
 }
 
-/** True if a client's message contains one of the clinic's emergency phrases. */
-export function isEmergency(text, words) {
-  const clean = ` ${straight(text).toLowerCase().replace(/[^\p{L}\p{M}\p{N}']+/gu, " ")} `;
-  return words.some((word) => clean.includes(` ${straight(word).toLowerCase().replace(/[^\p{L}\p{M}\p{N}']+/gu, " ").trim()} `));
+const plainWords = (text) => straight(text).toLowerCase().replace(/[^\p{L}\p{M}\p{N}']+/gu, " ").trim();
+
+/**
+ * True if a client's message contains one of the clinic's emergency phrases.
+ * Up to two other words may come in between, so that "throat tight" also finds
+ * "my throat feels very tight".
+ */
+export function isEmergency(text, phrases) {
+  const message = ` ${plainWords(text)} `;
+  return phrases.some((phrase) => {
+    const pattern = plainWords(phrase).split(" ").map(escape).join("(?: \\S+){0,2} ");
+    return pattern !== "" && new RegExp(` ${pattern} `, "u").test(message);
+  });
 }
 
 const STOP_WORDS = ["stop", "unsubscribe", "opt out", "stop messaging me", "stop messages"];

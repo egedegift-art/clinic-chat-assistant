@@ -117,6 +117,15 @@ test("a booking is saved and staff are asked to confirm it", async () => {
   assert.match(world.toStaff()[0], /Booking request: swedish massage/);
 });
 
+test("when a treatment needs a consultation first, staff see that the consultation is booked", async () => {
+  const world = setUp({
+    think: () => ({ action: "booking", reply: "Our team will confirm your consultation.", client_name: "Amy", service: "Light Chemical Peel", booking_day: "Tuesday 13 January 2026", booking_time: "10:00" }),
+  });
+  await world.say("Book me for the peel tomorrow at 10. I'm Amy");
+  assert.equal(world.store.bookings()[0].service, "Consultation for Light Chemical Peel");
+  assert.match(world.toStaff()[0], /Booking request: Consultation for Light Chemical Peel/);
+});
+
 test("alerts use the approved template when there is one", async () => {
   const config = sampleConfig(['alert_number: ""', `alert_number: "${STAFF}"`], ['alert_template: ""', "alert_template: staff_alert"]);
   const world = setUp({ config, think: () => ({ action: "handover", reply: "One moment.", staff_note: "Complaint." }) });

@@ -227,7 +227,10 @@ export function createAssistant({ config, store, brain, whatsapp, log = console,
       return;
     }
     if (reply.action === "booking") {
-      const booking = { name: known.name, service: reply.service.trim(), day: reply.booking_day.trim(), time: reply.booking_time.trim() };
+      // The model may name the treatment when only the consultation is booked.
+      const needsConsultation = config.services.some(({ name, needsConsultation: needed }) => needed && name === service);
+      const booked = needsConsultation ? `Consultation for ${service}` : reply.service.trim();
+      const booking = { name: known.name, service: booked, day: reply.booking_day.trim(), time: reply.booking_time.trim() };
       store.addBooking({ contactId: contact.id, ...booking, at: now() });
       store.updateContact(contact.id, { booked: true });
       await send(updated, reply.reply);

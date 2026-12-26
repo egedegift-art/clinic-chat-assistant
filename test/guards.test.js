@@ -16,6 +16,7 @@ test("finds sums of money however they are written", () => {
   assert.deepEqual(findAmounts("R450 or 450 rand, and KSh 1,500", "R"), [450, 450]);
   assert.deepEqual(findAmounts("KSh 1,500", "KSh"), [1500]);
   assert.deepEqual(findAmounts("1.200,50 € or 45€", "€"), [1200.5, 45]);
+  assert.deepEqual(findAmounts("20k last, or 2.5k", "₦"), [20000, 2500]);
   assert.deepEqual(findAmounts("60 minutes, 3 rooms, Tuesday 13 at 14:00", "$"), []);
 });
 
@@ -30,6 +31,7 @@ test("invented prices, totals and discounts are stopped", () => {
   assert.match(serious("Both together come to $195."), /\$195/);
   assert.match(serious("I can give you 20% off."), /20%/);
   assert.match(serious("It costs 99 dollars."), /\$99/);
+  assert.match(serious("Okay, 20k is fine."), /\$20000/);
 });
 
 test("a real price on the wrong treatment is stopped", () => {
@@ -46,7 +48,7 @@ test("links and long numbers must come from clinic.yaml", () => {
 });
 
 test("claiming to be a person is stopped, and the truth passes", () => {
-  for (const lie of ["I'm a real person.", "I am not a bot!", "I’m not an AI.", "You're chatting with a human."]) {
+  for (const lie of ["I'm a real person.", "I am not a bot!", "I’m not an AI.", "No worry, I be person.", "You're chatting with a human."]) {
     assert.match(serious(lie), /claims to be a person/, lie);
   }
   assert.equal(serious("I'm not a person, I'm the clinic's virtual assistant."), "");
@@ -79,6 +81,16 @@ test("emergencies are found despite capitals, curly quotes and punctuation", () 
   assert.ok(isEmergency("she has chest-pain", emergencyWords));
   assert.ok(!isEmergency("I can't see your location on the map", emergencyWords));
   assert.ok(!isEmergency("I want a chest wax, it's a pain to do at home", emergencyWords));
+});
+
+test("emergencies are found with other words in between, and ordinary swelling isn't one", () => {
+  const { emergencyWords } = config.safety;
+  for (const urgent of ["my lips are swelling so fast and my throat feels tight", "I no fit breathe well", "her tongue is swelling up", "bleeding and it won't stop"]) {
+    assert.ok(isEmergency(urgent, emergencyWords), urgent);
+  }
+  for (const ordinary of ["how long does lip swelling last after filler?", "is the peel tight on the face?", "I passed your place on my way out"]) {
+    assert.ok(!isEmergency(ordinary, emergencyWords), ordinary);
+  }
 });
 
 test("only a message that is just a stop request counts as one", () => {
