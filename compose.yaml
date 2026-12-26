@@ -1,0 +1,27 @@
+# Runs the assistant on a server, with a secure web address in front of it.
+services:
+  assistant:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+    volumes:
+      - ./clinic.yaml:/app/clinic.yaml:ro
+      - chats:/app/data
+
+  # Gets the https certificate for DOMAIN by itself, and renews it.
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [assistant]
+    command: caddy reverse-proxy --from ${DOMAIN:?Put your web address after DOMAIN= in .env} --to assistant:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+
+volumes:
+  chats:
+  certificates:

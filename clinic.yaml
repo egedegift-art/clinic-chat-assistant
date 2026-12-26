@@ -1,0 +1,166 @@
+# ─────────────────────────────────────────────────────────────
+#  YOUR CLINIC, IN ONE FILE
+#
+#  Change the words on the right of each colon. Keep the spaces
+#  at the start of each line as they are.
+#  Lines that start with # are notes, and the assistant never sees them.
+#  When you're done, run:  npm run check
+#
+#  "Cedar & Sage" is an invented clinic. Replace all of it.
+# ─────────────────────────────────────────────────────────────
+
+clinic:
+  name: Cedar & Sage Skin Clinic
+  about: A small skin and wellness clinic with three treatment rooms.
+  address: 14 Harbour Lane, Marlow Bay
+  directions: Blue door next to the bakery. Free parking behind the building.
+  map_link: https://maps.example.com/cedar-and-sage
+  # Find yours in the "TZ identifier" column at
+  # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  timezone: America/New_York
+  currency: $
+
+assistant:
+  name: Robin
+  # Describe how a good receptionist at your clinic sounds.
+  tone: Warm, polite and formal. No slang and no emoji.
+  language: Reply in the language the client writes in. If unsure, use English.
+  # Replies are kept to about this many words.
+  max_words: 50
+  # true: the first reply says it comes from a virtual assistant.
+  # Whatever you choose here, it always tells the truth when a client asks.
+  introduce_as_virtual_assistant: true
+
+# Use "closed" for a day off, and "00:00-24:00" for all day.
+hours:
+  monday: 09:00-18:00
+  tuesday: 09:00-18:00
+  wednesday: 09:00-18:00
+  thursday: 09:00-20:00
+  friday: 09:00-18:00
+  saturday: 10:00-16:00
+  sunday: closed
+
+# The assistant can only quote prices written here.
+# price can be a number (120), or words ("from $300", "after a consultation").
+services:
+  - name: Signature Facial
+    price: 85
+    duration: 60 minutes
+    about: Cleanse, gentle exfoliation, mask and massage.
+  - name: Deep Cleansing Facial
+    price: 110
+    duration: 75 minutes
+    about: For congested skin. Includes extractions.
+  - name: Light Chemical Peel
+    price: from $140
+    duration: 45 minutes
+    about: Helps with dull or uneven skin.
+    needs_consultation: true
+  - name: Laser Hair Removal, small area
+    price: 95
+    duration: 30 minutes
+    about: Upper lip, chin or underarms.
+  - name: Swedish Massage
+    price: 90
+    duration: 60 minutes
+  - name: Hot Stone Massage
+    price: 120
+    duration: 75 minutes
+  - name: Dermal Filler
+    price: after a consultation
+    needs_consultation: true
+
+booking:
+  consultation_fee: 40
+  # What a client needs to know to book. Leave out what you don't need.
+  how_it_works: >
+    We take a name, a treatment, and a preferred day and time.
+    A team member then confirms the appointment in this chat.
+  # Leave this empty if staff send payment details themselves.
+  payment: >
+    You can pay at the clinic by card or cash. No deposit is needed.
+
+# Anything else clients often ask. Add as many as you like.
+questions:
+  - ask: Do you treat men?
+    answer: Yes, all our treatments are open to everyone.
+  - ask: What is your cancellation policy?
+    answer: Please give us 24 hours' notice. There is no charge for that.
+  - ask: Do you sell gift cards?
+    answer: Yes, at the front desk, for any amount.
+
+handover:
+  # The assistant always hands over medical questions, complaints, payment
+  # problems, and anyone who asks for a person. Add your own topics here.
+  also_hand_over:
+    - Job applications
+    - Suppliers and sales calls
+  # After a handover, or when staff type in a chat, it stays quiet this long.
+  quiet_hours: 24
+  # Phone number that gets an alert, with country code. Leave empty for none.
+  # It must be a different number from the clinic's own WhatsApp number.
+  alert_number: ""
+  # Where staff answer clients after a handover:
+  #   alert phone   Staff swipe on an alert and type. The assistant passes it on.
+  #   clinic phone  Staff type in the WhatsApp Business app on the clinic's phone.
+  #                 This needs a special setup. See docs/SETUP.md, "Which number".
+  staff_reply_from: alert phone
+  # The approved WhatsApp template used for alerts. See docs/SETUP.md, step 7.
+  alert_template: ""
+  alert_template_language: en_US
+
+followups:
+  # One polite message to a client who was interested and then went quiet.
+  first:
+    enabled: true
+    # Must be under 23: WhatsApp only allows it within 24 hours.
+    after_hours: 20
+    message: >
+      Hello {name}, are you still interested in {service}?
+      I would be glad to help you find a time.
+  # A second one after the 24 hours. WhatsApp needs an approved template for it,
+  # and you may only send it to clients who agreed to receive messages.
+  second:
+    enabled: false
+    after_hours: 44
+    template: ""
+    template_language: en_US
+  # Follow-ups only go out between these times.
+  send_between: 09:00-19:00
+
+safety:
+  # If a client's message contains one of these, the emergency message goes out
+  # at once and staff are alerted. Add words in your clients' languages.
+  emergency_words:
+    - can't breathe
+    - cannot breathe
+    - trouble breathing
+    - difficulty breathing
+    - chest pain
+    - passed out
+    - unconscious
+    - severe bleeding
+    - bleeding won't stop
+    - throat is swelling
+    - lost my vision
+  emergency_message: >
+    This sounds urgent. Please call your local emergency number or go to the
+    nearest hospital now. I am alerting our team as well.
+  # The assistant is stopped from sending these phrases.
+  never_say:
+    - guaranteed
+    - 100% safe
+    - no side effects
+    - risk-free
+
+privacy:
+  # Chats are deleted from this tool after this many days.
+  keep_chats_for_days: 90
+
+ai:
+  # Which Claude model writes the replies. Names and prices:
+  # https://platform.claude.com/docs/en/about-claude/models/overview
+  model: claude-sonnet-5-6
+  # low, medium or high. Higher thinks longer and costs more.
+  effort: low

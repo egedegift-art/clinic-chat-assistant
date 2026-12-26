@@ -1,0 +1,25 @@
+{
+  "name": "clinic-chat-assistant",
+  "version": "0.1.0",
+  "description": "Answers a clinic's WhatsApp messages from one config file, and hands over to a person when it should.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "check": "node --disable-warning=ExperimentalWarning scripts/check.js",
+    "connect": "node --disable-warning=ExperimentalWarning scripts/connect.js",
+    "chat": "node --disable-warning=ExperimentalWarning scripts/chat.js",
+    "samples": "node --disable-warning=ExperimentalWarning scripts/samples.js",
+    "bookings": "node --disable-warning=ExperimentalWarning scripts/bookings.js",
+    "forget": "node --disable-warning=ExperimentalWarning scripts/forget.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "yaml": "^2.9.1"
+  }
+}
